@@ -1,17 +1,23 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "esim-tool-manager"
 version = "0.1.0"
-description = "Automated Tool Manager for eSim"
-readme = "README.md"
+description = "A cross-platform foundation for managing eSim external tools"
 requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
-dev = [
-    "pytest>=7.0",
-]
+dev = ["pytest>=8.0"]
 
+[project.scripts]
+esim-tools = "tool_manager.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

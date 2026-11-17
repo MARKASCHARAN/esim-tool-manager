@@ -1,0 +1,57 @@
+{
+  "ngspice": {
+    "name": "Ngspice",
+    "description": "SPICE circuit simulator used by eSim.",
+    "category": "simulation",
+    "executable": "ngspice",
+    "version_command": [
+      "ngspice",
+      "--version"
+    ],
+    "additional_paths": [
+      "~/.nghdl/install_dir/bin/ngspice"
+    ],
+    "installation": {
+      "strategy": "esim_nghdl",
+      "supported_automatically": false,
+      "notes": "Do not install generic APT Ngspice by default; eSim NGHDL may provide a customised build."
+    },
+    "minimum_version": null
+  },
+  "ghdl": {
+    "name": "GHDL",
+    "description": "VHDL compiler and simulator used by NGHDL workflows.",
+    "category": "hdl",
+    "executable": "ghdl",
+    "version_command": [
+      "ghdl",
+      "--version"
+    ],
+    "additional_paths": [],
+    "installation": {
+      "strategy": "apt",
+      "package_name": "ghdl",
+      "supported_automatically": false,
+      "notes": "APT installation will be enabled after backend and simulator-backend validation."
+    },
+    "minimum_version": null
+  },
+  "kicad": {
+    "name": "KiCad",
+    "description": "Schematic capture and PCB design application.",
+    "category": "eda",
+    "executable": "kicad-cli",
+    "version_command": [
+      "kicad-cli",
+      "version"
+    ],
+    "additional_paths": [],
+    "installation": {
+      "strategy": "apt",
+      "package_name": "kicad",
+      "supported_automatically": false,
+      "notes": "Package source and release-specific version requirements must be validated."
+    },
+    "minimum_version": null
+  }
+}

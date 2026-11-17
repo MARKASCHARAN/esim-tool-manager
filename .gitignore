@@ -1,29 +1,14 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.egg-info/
-build/
-dist/
-
-# Testing & Coverage
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Virtual Environments
 .venv/
 venv/
-ENV/
-
-# IDE & Editors
-.idea/
-.vscode/
-
-# OS Files
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+logs/
 .DS_Store
 Thumbs.db
-
-# Secrets & Environment variables
+.idea/
+.vscode/
 .env
-
