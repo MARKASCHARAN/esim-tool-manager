@@ -20,3 +20,13 @@
 4. **Post-Installation Verification**:
    - Following package manager execution, the installer automatically triggers `inspect_tool()` to ensure the executable exists and successfully answers version probes.
 
+## Milestone 4 — Dependency Validation Service
+
+1. **Inter-Tool Relationships**:
+   - Defines tool prerequisites directly in `tools.json` and `ToolDefinition`. For example, mixed-mode simulation via `nghdl` requires both `ghdl` and `ngspice`.
+2. **Semantic Version Compatibility**:
+   - Compares detected versions against minimum version constraints using numerical component parsing.
+3. **Graph Cycle Prevention**:
+   - Depth-first cycle detector identifies circular dependencies (e.g., A -> B -> A) before running tool verification.
+4. **Structured JSON & CLI Reporting**:
+   - `esim-tools deps` supports human-readable terminal output and `--json` for programmatic integration by eSim's GUI frontend.

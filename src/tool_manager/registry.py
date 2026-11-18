@@ -26,6 +26,14 @@ class ToolRegistry:
         tools = {}
         for key, item in raw.items():
             try:
+                raw_deps = item.get("dependencies", {})
+                if isinstance(raw_deps, list):
+                    parsed_deps = {dep: None for dep in raw_deps}
+                elif isinstance(raw_deps, dict):
+                    parsed_deps = dict(raw_deps)
+                else:
+                    parsed_deps = {}
+
                 tools[key] = ToolDefinition(
                     key=key,
                     name=item["name"],
@@ -36,6 +44,7 @@ class ToolRegistry:
                     additional_paths=tuple(item.get("additional_paths", [])),
                     minimum_version=item.get("minimum_version"),
                     installation=item.get("installation", {}),
+                    dependencies=parsed_deps,
                 )
             except (KeyError, TypeError) as exc:
                 raise RegistryError(f"Invalid definition for '{key}': {exc}") from exc
