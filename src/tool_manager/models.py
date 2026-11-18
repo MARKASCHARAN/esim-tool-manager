@@ -80,3 +80,47 @@ class DependencyValidationReport:
             "total_checks": len(self.checks),
             "checks": [c.to_dict() for c in self.checks],
         }
+
+
+class ToolUpdateStatus(str, Enum):
+    UP_TO_DATE = "up_to_date"
+    UPDATE_AVAILABLE = "update_available"
+    NOT_INSTALLED = "not_installed"
+    UNSUPPORTED = "unsupported"
+    UNKNOWN = "unknown"
+
+
+@dataclass(frozen=True)
+class ToolUpdateCheck:
+    tool_key: str
+    tool_name: str
+    status: ToolUpdateStatus
+    installed_version: str | None = None
+    candidate_version: str | None = None
+    detail: str | None = None
+
+    def to_dict(self) -> dict:
+        return {
+            "tool": self.tool_key,
+            "name": self.tool_name,
+            "status": self.status.value,
+            "installed_version": self.installed_version,
+            "candidate_version": self.candidate_version,
+            "detail": self.detail,
+        }
+
+
+@dataclass(frozen=True)
+class UpdateReport:
+    checks: tuple[ToolUpdateCheck, ...] = ()
+
+    @property
+    def updates_available_count(self) -> int:
+        return sum(1 for c in self.checks if c.status == ToolUpdateStatus.UPDATE_AVAILABLE)
+
+    def to_dict(self) -> dict:
+        return {
+            "updates_available": self.updates_available_count,
+            "total_checked": len(self.checks),
+            "checks": [c.to_dict() for c in self.checks],
+        }

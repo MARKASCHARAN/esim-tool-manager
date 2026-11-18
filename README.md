@@ -9,8 +9,9 @@ A Python CLI tool for detecting, verifying, and managing external EDA tools used
 - **Dependency Validation**: Validates inter-tool dependencies (e.g. NGHDL requiring GHDL and Ngspice), checks version constraints, and detects circular dependencies.
 - **Package Manager Abstraction**: Architecture for system package operations with extensible backends.
 - **APT Backend & Dry-Run**: Supports simulated (`--dry-run`) and automated package installation for Debian/Ubuntu systems.
+- **Update Management**: Inspects upstream repositories for candidate versions and upgrades tools with `--only-upgrade`.
 - **Safety Guardrails**: Prevents destructive actions (e.g. preserves custom NGHDL Ngspice builds over generic APT packages).
-- **Post-Install Verification**: Automatically executes functional version probes after package installation.
+- **Post-Operation Verification**: Automatically executes functional version probes after installation or upgrades.
 
 ## Requirements
 
@@ -51,19 +52,36 @@ esim-tools deps nghdl
 esim-tools deps --json
 ```
 
-### Simulate tool installation (Dry Run)
+### Check for available updates
 ```bash
-esim-tools install ghdl --dry-run
+# View update status table for all tools
+esim-tools updates
+
+# Output update status in machine-readable JSON format
+esim-tools updates --json
 ```
 
-### Install tool
+### Simulate and execute tool installation
 ```bash
+# Dry run simulation
+esim-tools install ghdl --dry-run
+
+# Real installation
 esim-tools install ghdl
+```
+
+### Simulate and execute tool updates
+```bash
+# Dry run simulation
+esim-tools update ghdl --dry-run
+
+# Upgrade installed tool
+esim-tools update ghdl
 ```
 
 ## Testing
 
-Run the test suite:
+Run the complete test suite:
 ```bash
 pytest -v
 ```
