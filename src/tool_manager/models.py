@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 
 
@@ -19,6 +19,7 @@ class ToolDefinition:
     additional_paths: tuple[str, ...]
     minimum_version: str | None
     installation: dict
+    dependencies: dict[str, str | None] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -38,3 +39,44 @@ class InstallationResult:
     command: tuple[str, ...] | None = None
     detail: str | None = None
     verification_result: ToolResult | None = None
+
+
+class DependencyStatus(str, Enum):
+    SATISFIED = "satisfied"
+    MISSING = "missing"
+    VERSION_MISMATCH = "version_mismatch"
+    CIRCULAR = "circular"
+    ERROR = "error"
+
+
+@dataclass(frozen=True)
+class DependencyCheck:
+    tool_key: str
+    dependency_key: str
+    status: DependencyStatus
+    required_version: str | None = None
+    detected_version: str | None = None
+    detail: str | None = None
+
+    def to_dict(self) -> dict:
+        return {
+            "tool": self.tool_key,
+            "dependency": self.dependency_key,
+            "status": self.status.value,
+            "required_version": self.required_version,
+            "detected_version": self.detected_version,
+            "detail": self.detail,
+        }
+
+
+@dataclass(frozen=True)
+class DependencyValidationReport:
+    checks: tuple[DependencyCheck, ...] = ()
+    has_issues: bool = False
+
+    def to_dict(self) -> dict:
+        return {
+            "valid": not self.has_issues,
+            "total_checks": len(self.checks),
+            "checks": [c.to_dict() for c in self.checks],
+        }

@@ -16,7 +16,8 @@
       "supported_automatically": false,
       "notes": "Do not install generic APT Ngspice by default; eSim NGHDL may provide a customised build."
     },
-    "minimum_version": null
+    "minimum_version": null,
+    "dependencies": {}
   },
   "ghdl": {
     "name": "GHDL",
@@ -34,7 +35,8 @@
       "supported_automatically": false,
       "notes": "APT installation will be enabled after backend and simulator-backend validation."
     },
-    "minimum_version": null
+    "minimum_version": null,
+    "dependencies": {}
   },
   "kicad": {
     "name": "KiCad",
@@ -52,6 +54,30 @@
       "supported_automatically": false,
       "notes": "Package source and release-specific version requirements must be validated."
     },
-    "minimum_version": null
+    "minimum_version": null,
+    "dependencies": {}
+  },
+  "nghdl": {
+    "name": "NGHDL",
+    "description": "eSim mixed-signal digital simulator integrating GHDL with Ngspice.",
+    "category": "simulation",
+    "executable": "nghdl",
+    "version_command": [
+      "nghdl",
+      "--version"
+    ],
+    "additional_paths": [
+      "~/.nghdl/install_dir/bin/nghdl"
+    ],
+    "installation": {
+      "strategy": "esim_nghdl",
+      "supported_automatically": false,
+      "notes": "Managed through eSim NGHDL installer setup."
+    },
+    "minimum_version": null,
+    "dependencies": {
+      "ghdl": "1.0.0",
+      "ngspice": "26.0"
+    }
   }
 }

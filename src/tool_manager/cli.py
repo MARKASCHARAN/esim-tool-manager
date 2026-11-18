@@ -1,8 +1,11 @@
 import argparse
+import json
 from pathlib import Path
 
+from .dependency import DependencyValidator
 from .detection import inspect_tool
 from .installer import ToolInstaller
+from .models import DependencyStatus, DependencyValidationReport
 from .registry import RegistryError, ToolRegistry
 
 
@@ -32,6 +35,10 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Simulate the installation without modifying system packages.",
     )
+
+    deps_parser = subparsers.add_parser("deps", help="Validate inter-tool dependencies and version constraints.")
+    deps_parser.add_argument("tool", nargs="?", default=None, help="Optional specific tool key to check.")
+    deps_parser.add_argument("--json", action="store_true", help="Output results in JSON format.")
 
     return parser
 
@@ -75,5 +82,54 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         print(f"[FAILED]    {result.detail}")
         return 1
+
+    if args.command == "deps":
+        validator = DependencyValidator(tools)
+        if args.tool:
+            if args.tool not in tools:
+                print(f"Error: Tool '{args.tool}' not found in registry.")
+                return 2
+            checks = validator.validate_tool(args.tool)
+            report = DependencyValidationReport(
+                checks=tuple(checks),
+                has_issues=any(c.status != DependencyStatus.SATISFIED for c in checks),
+            )
+        else:
+            report = validator.validate_all()
+
+        if args.json:
+            print(json.dumps(report.to_dict(), indent=2))
+            return 1 if report.has_issues else 0
+
+        if not report.checks:
+            print("No dependencies configured for the selected tool(s).")
+            return 0
+
+        print("eSim Toolchain Dependency Validation Report")
+        print("=" * 56)
+        for check in report.checks:
+            status_tag = {
+                DependencyStatus.SATISFIED: "[OK]      ",
+                DependencyStatus.MISSING: "[MISSING] ",
+                DependencyStatus.VERSION_MISMATCH: "[MISMATCH]",
+                DependencyStatus.CIRCULAR: "[CYCLIC]  ",
+                DependencyStatus.ERROR: "[ERROR]   ",
+            }.get(check.status, "[UNKNOWN] ")
+
+            ver_info = f"(required: {check.required_version or 'any'})"
+            if check.detected_version:
+                ver_info = f"(detected: {check.detected_version}, required: {check.required_version or 'any'})"
+
+            print(f"{status_tag} {check.tool_key} -> {check.dependency_key} {ver_info}")
+            if check.status != DependencyStatus.SATISFIED and check.detail:
+                print(f"           Detail: {check.detail}")
+
+        print("=" * 56)
+        if report.has_issues:
+            print("Dependency validation: issues detected.")
+            return 1
+
+        print("Dependency validation: all requirements satisfied.")
+        return 0
 
     return 2
