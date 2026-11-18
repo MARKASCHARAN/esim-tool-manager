@@ -28,8 +28,23 @@ class PackageManagerBackend(ABC):
         pass
 
     @abstractmethod
-    def install(self, package_name: str, dry_run: bool = False, timeout: int = 300) -> BackendExecutionResult:
+    def install(
+        self,
+        package_name: str,
+        dry_run: bool = False,
+        timeout: int = 300,
+    ) -> BackendExecutionResult:
         """Install a package, or simulate installation if dry_run is True."""
+        pass
+
+    @abstractmethod
+    def update(
+        self,
+        package_name: str,
+        dry_run: bool = False,
+        timeout: int = 300,
+    ) -> BackendExecutionResult:
+        """Upgrade an already installed package."""
         pass
 
     @abstractmethod
@@ -37,3 +52,7 @@ class PackageManagerBackend(ABC):
         """Check if a package is recorded as installed by this package manager."""
         pass
 
+    @abstractmethod
+    def get_candidate_version(self, package_name: str) -> str | None:
+        """Query the candidate (latest available) version of a package."""
+        pass

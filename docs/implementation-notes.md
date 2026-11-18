@@ -30,3 +30,14 @@
    - Depth-first cycle detector identifies circular dependencies (e.g., A -> B -> A) before running tool verification.
 4. **Structured JSON & CLI Reporting**:
    - `esim-tools deps` supports human-readable terminal output and `--json` for programmatic integration by eSim's GUI frontend.
+
+## Milestone 5 — Package Update Management
+
+1. **Candidate Version Discovery**:
+   - `AptBackend.get_candidate_version()` queries `apt-cache policy <pkg>` to detect the newest candidate version available upstream.
+2. **Installed vs. Candidate Comparison**:
+   - Evaluates whether installed tools are up-to-date or if an upgrade is pending (`UPDATE_AVAILABLE`).
+3. **Controlled Upgrades**:
+   - Upgrades use `apt-get install --only-upgrade -y <pkg>` to prevent accidental installation of missing tools during an update command.
+4. **Automated Verification**:
+   - Following any package update, `inspect_tool()` executes immediately to verify tool integrity and updated binary output.

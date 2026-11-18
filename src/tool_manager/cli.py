@@ -5,8 +5,9 @@ from pathlib import Path
 from .dependency import DependencyValidator
 from .detection import inspect_tool
 from .installer import ToolInstaller
-from .models import DependencyStatus, DependencyValidationReport
+from .models import DependencyStatus, DependencyValidationReport, ToolUpdateStatus
 from .registry import RegistryError, ToolRegistry
+from .updater import ToolUpdater
 
 
 def default_registry_path() -> Path:
@@ -39,6 +40,18 @@ def build_parser() -> argparse.ArgumentParser:
     deps_parser = subparsers.add_parser("deps", help="Validate inter-tool dependencies and version constraints.")
     deps_parser.add_argument("tool", nargs="?", default=None, help="Optional specific tool key to check.")
     deps_parser.add_argument("--json", action="store_true", help="Output results in JSON format.")
+
+    updates_parser = subparsers.add_parser("updates", help="Check for available upstream updates.")
+    updates_parser.add_argument("tool", nargs="?", default=None, help="Optional specific tool key to check.")
+    updates_parser.add_argument("--json", action="store_true", help="Output update report in JSON format.")
+
+    update_parser = subparsers.add_parser("update", help="Update an installed tool.")
+    update_parser.add_argument("tool", help="Key of the tool to update (e.g. ghdl).")
+    update_parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Simulate the update without modifying system packages.",
+    )
 
     return parser
 
@@ -131,5 +144,62 @@ def main(argv: list[str] | None = None) -> int:
 
         print("Dependency validation: all requirements satisfied.")
         return 0
+
+    if args.command == "updates":
+        updater = ToolUpdater(tools)
+        if args.tool:
+            if args.tool not in tools:
+                print(f"Error: Tool '{args.tool}' not found in registry.")
+                return 2
+            single_check = updater.check_update(args.tool)
+            checks = (single_check,)
+        else:
+            checks = updater.check_all_updates().checks
+
+        if args.json:
+            out = {
+                "updates_available": sum(1 for c in checks if c.status == ToolUpdateStatus.UPDATE_AVAILABLE),
+                "total_checked": len(checks),
+                "checks": [c.to_dict() for c in checks],
+            }
+            print(json.dumps(out, indent=2))
+            return 0
+
+        print("eSim Tool Update Status Report")
+        print("=" * 64)
+        print(f"{'Tool':12} {'Status':18} {'Installed':14} {'Candidate':14}")
+        print("-" * 64)
+        for c in checks:
+            tag = {
+                ToolUpdateStatus.UP_TO_DATE: "Up to date",
+                ToolUpdateStatus.UPDATE_AVAILABLE: "UPDATE AVAILABLE",
+                ToolUpdateStatus.NOT_INSTALLED: "Not installed",
+                ToolUpdateStatus.UNSUPPORTED: "Unsupported",
+                ToolUpdateStatus.UNKNOWN: "Unknown",
+            }.get(c.status, c.status.value)
+
+            inst = c.installed_version or "-"
+            cand = c.candidate_version or "-"
+            print(f"{c.tool_name:12} {tag:18} {inst:14} {cand:14}")
+
+        print("=" * 64)
+        avail = sum(1 for c in checks if c.status == ToolUpdateStatus.UPDATE_AVAILABLE)
+        if avail > 0:
+            print(f"{avail} update(s) available. Run 'esim-tools update <tool>' to upgrade.")
+        else:
+            print("All installed tools are up to date.")
+        return 0
+
+    if args.command == "update":
+        updater = ToolUpdater(tools)
+        result = updater.update(args.tool, dry_run=args.dry_run)
+        if result.dry_run:
+            print(result.detail)
+            return 0
+        if result.success:
+            print(f"[UPDATED]   {result.detail}")
+            return 0
+        print(f"[FAILED]    {result.detail}")
+        return 1
 
     return 2
