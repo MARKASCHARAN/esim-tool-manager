@@ -4,7 +4,7 @@ A Python CLI tool for detecting, verifying, and managing external EDA tools used
 
 ## Features
 
-- **Registry & Detection**: JSON-driven registry for tools like Ngspice, GHDL, KiCad, and NGHDL.
+- **Registry & Detection**: JSON-driven registry for tools like Ngspice, GHDL, KiCad, NGHDL, Verilator, NgVeri, and OpenModelica.
 - **Path Resolution**: Discovers binaries across standard `PATH` and tool-specific locations (e.g. `~/.nghdl`).
 - **Configuration Management**: Persistent user overrides for custom executable paths and environment variables with full validation.
 - **Dependency Validation**: Validates inter-tool dependencies (e.g. NGHDL requiring GHDL and Ngspice), checks version constraints, and detects circular dependencies.

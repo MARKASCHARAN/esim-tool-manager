@@ -52,3 +52,12 @@
    - Allows users to bind environment variables (e.g. `GHDL_PREFIX`, `SPICE_LIB_DIR`) specifically for EDA tool probe and execution subshells.
 4. **Configuration Validation Audit**:
    - `esim-tools config validate` checks whether custom paths exist, verifies executable permissions (`os.X_OK`), and runs live version probes.
+
+
+## Expanded Tool Registry — Real-World eSim Toolchain
+
+1. **NgVeri & Verilator Integration**:
+   - Added `verilator` (open-source Verilog simulator) and `ngveri` (eSim Verilog-to-Ngspice integration modeler).
+   - Validates composite dependency: `ngveri` requires `verilator >= 4.0` and `ngspice >= 26.0`.
+2. **OpenModelica (`omc`) Integration**:
+   - Added `openmodelica` for multi-domain physical simulation and controller modeling within eSim.

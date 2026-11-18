@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 from tool_manager.registry import ToolRegistry
 
@@ -48,3 +49,27 @@ def test_registry_loads_dependencies(tmp_path):
     tools = ToolRegistry(path).load()
     assert tools["tool_a"].dependencies == {"ghdl": "1.0.0", "ngspice": None}
     assert tools["tool_b"].dependencies == {"tool_a": None}
+
+
+def test_registry_loads_production_tools_json():
+    tools_path = Path(__file__).resolve().parents[1] / "config" / "tools.json"
+    tools = ToolRegistry(tools_path).load()
+
+    expected_tools = {
+        "ngspice",
+        "ghdl",
+        "kicad",
+        "nghdl",
+        "verilator",
+        "ngveri",
+        "openmodelica",
+    }
+    assert expected_tools.issubset(set(tools.keys()))
+
+    # Check NgVeri dependency structure
+    assert "verilator" in tools["ngveri"].dependencies
+    assert "ngspice" in tools["ngveri"].dependencies
+
+    # Check OpenModelica properties
+    assert tools["openmodelica"].executable == "omc"
+    assert tools["openmodelica"].category == "modeling"
