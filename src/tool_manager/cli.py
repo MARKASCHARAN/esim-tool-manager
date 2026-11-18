@@ -106,6 +106,9 @@ def build_parser() -> argparse.ArgumentParser:
     val_p = config_sub.add_parser("validate", help="Validate configured custom paths and probes.")
     val_p.add_argument("--json", action="store_true", help="Output validation results in JSON format.")
 
+    # gui
+    subparsers.add_parser("gui", help="Launch interactive desktop graphical dashboard.")
+
     return parser
 
 
@@ -342,5 +345,9 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             print("All configured paths are valid and executable.")
             return 0
+
+    if args.command == "gui":
+        from .gui import launch_gui
+        return launch_gui(tools, config_mgr)
 
     return 2
