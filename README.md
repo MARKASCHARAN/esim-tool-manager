@@ -8,6 +8,7 @@ A Python CLI tool for detecting, verifying, and managing external EDA tools used
 - **Path Resolution**: Discovers binaries across standard `PATH` and tool-specific locations (e.g. `~/.nghdl`).
 - **Configuration Management**: Persistent user overrides for custom executable paths and environment variables with full validation.
 - **Dependency Validation**: Validates inter-tool dependencies (e.g. NGHDL requiring GHDL and Ngspice), checks version constraints, and detects circular dependencies.
+- **Interactive Desktop GUI**: Built-in graphical dashboard (`esim-tools gui`) using native Tkinter with real-time metric cards, dependency auditing, and simulation controls.
 - **Cross-Platform Package Managers**: Extensible architecture supporting Linux APT (`AptBackend`) and Windows Package Manager (`WingetBackend`) with dry-run support on all platforms.
 - **Update Management**: Inspects upstream repositories for candidate versions and upgrades tools with `--only-upgrade`.
 - **Safety Guardrails**: Prevents destructive actions (e.g. preserves custom NGHDL Ngspice builds over generic APT packages).
@@ -38,6 +39,12 @@ esim-tools list
 ### Check installed tools and versions
 ```bash
 esim-tools check
+```
+
+### Launch Desktop Graphical Dashboard (GUI)
+```bash
+# Opens the interactive desktop dashboard
+esim-tools gui
 ```
 
 ### Configure custom paths and environment
