@@ -124,3 +124,28 @@ class UpdateReport:
             "total_checked": len(self.checks),
             "checks": [c.to_dict() for c in self.checks],
         }
+
+
+class ConfigValidationStatus(str, Enum):
+    VALID = "valid"
+    NOT_FOUND = "not_found"
+    NOT_EXECUTABLE = "not_executable"
+    PROBE_FAILED = "probe_failed"
+
+
+@dataclass(frozen=True)
+class ConfigValidationResult:
+    tool_key: str
+    path: str
+    status: ConfigValidationStatus
+    detected_version: str | None = None
+    detail: str | None = None
+
+    def to_dict(self) -> dict:
+        return {
+            "tool": self.tool_key,
+            "path": self.path,
+            "status": self.status.value,
+            "detected_version": self.detected_version,
+            "detail": self.detail,
+        }
