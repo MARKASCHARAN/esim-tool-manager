@@ -1,0 +1,4 @@
+# Production dependencies
+# eSim Tool Manager uses Python 3.10+ standard libraries (argparse, tkinter, json, subprocess, shutil, pathlib)
+-e .
+

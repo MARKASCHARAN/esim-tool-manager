@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 
 from .detection import inspect_tool
+from .logger import log_action
 from .models import (
     ConfigValidationResult,
     ConfigValidationStatus,
@@ -49,12 +50,14 @@ class ConfigManager:
         resolved_path = str(Path(path).expanduser().resolve())
         data["custom_paths"][tool_key] = resolved_path
         self.save(data)
+        log_action("CONFIG_SET_PATH", tool_key, "SAVED", resolved_path)
 
     def remove_custom_path(self, tool_key: str) -> bool:
         data = self.load()
         if tool_key in data["custom_paths"]:
             del data["custom_paths"][tool_key]
             self.save(data)
+            log_action("CONFIG_RESET_PATH", tool_key, "RESET")
             return True
         return False
 
@@ -65,12 +68,14 @@ class ConfigManager:
         data = self.load()
         data["environment"][key] = str(value)
         self.save(data)
+        log_action("CONFIG_SET_ENV", key, "SAVED", str(value))
 
     def remove_environment_variable(self, key: str) -> bool:
         data = self.load()
         if key in data["environment"]:
             del data["environment"][key]
             self.save(data)
+            log_action("CONFIG_UNSET_ENV", key, "REMOVED")
             return True
         return False
 

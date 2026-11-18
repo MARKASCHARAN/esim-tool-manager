@@ -1,5 +1,7 @@
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from tool_manager.config_manager import ConfigManager
 from tool_manager.gui import ESimToolManagerGUI, is_gui_available, launch_gui
 from tool_manager.models import ToolDefinition
@@ -51,6 +53,10 @@ def test_launch_gui_when_unavailable():
 
 def test_gui_class_methods(tmp_path):
     mock_root = MagicMock()
+    vars_store = {}
+    mock_root.tk.globalsetvar = lambda name, value: vars_store.__setitem__(name, value)
+    mock_root.tk.globalgetvar = lambda name: vars_store.get(name, "")
+
     tools = make_dummy_tools()
     cfg_mgr = ConfigManager(tmp_path / "cfg.json")
 

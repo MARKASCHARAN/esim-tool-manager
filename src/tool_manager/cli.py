@@ -109,6 +109,20 @@ def build_parser() -> argparse.ArgumentParser:
     # gui
     subparsers.add_parser("gui", help="Launch interactive desktop graphical dashboard.")
 
+    # log
+    log_parser = subparsers.add_parser("log", help="Inspect action and audit history log.")
+    log_parser.add_argument(
+        "-n", "--lines",
+        type=int,
+        default=25,
+        help="Number of recent log lines to display (default: 25).",
+    )
+    log_parser.add_argument(
+        "--clear",
+        action="store_true",
+        help="Clear action log file.",
+    )
+
     return parser
 
 
@@ -349,5 +363,27 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "gui":
         from .gui import launch_gui
         return launch_gui(tools, config_mgr)
+
+    if args.command == "log":
+        from .logger import clear_logs, get_log_file_path, get_recent_logs
+
+        if args.clear:
+            if clear_logs():
+                print(f"Action log cleared ({get_log_file_path()}).")
+                return 0
+            print("Failed to clear action log.")
+            return 1
+
+        logs = get_recent_logs(max_lines=args.lines)
+        if not logs:
+            print(f"No action log entries found at {get_log_file_path()}.")
+            return 0
+
+        print(f"eSim Tool Manager — Recent Action Log ({get_log_file_path()}):")
+        print("=" * 80)
+        for line in logs:
+            print(line)
+        print("=" * 80)
+        return 0
 
     return 2

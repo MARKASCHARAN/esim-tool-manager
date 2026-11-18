@@ -90,7 +90,7 @@ class ESimToolManagerGUI:
                 pass
 
     def _setup_styles(self):
-        style = self.ttk.Style()
+        style = self.ttk.Style(master=self.root)
         try:
             style.theme_use("clam")
         except self.tk.TclError:
@@ -135,10 +135,10 @@ class ESimToolManagerGUI:
         container.pack(fill="x")
 
         self.card_vars = {
-            "total": self.tk.StringVar(value="7"),
-            "found": self.tk.StringVar(value="..."),
-            "missing": self.tk.StringVar(value="..."),
-            "updates": self.tk.StringVar(value="0"),
+            "total": self.tk.StringVar(master=self.root, value="7"),
+            "found": self.tk.StringVar(master=self.root, value="..."),
+            "missing": self.tk.StringVar(master=self.root, value="..."),
+            "updates": self.tk.StringVar(master=self.root, value="0"),
         }
 
         cards = [
@@ -260,14 +260,14 @@ class ESimToolManagerGUI:
         row1 = self.tk.Frame(form_frame, bg="#f8fafc")
         row1.pack(fill="x", pady=4)
         self.tk.Label(row1, text="Select Tool:", width=14, anchor="w", bg="#f8fafc").pack(side="left")
-        self.cfg_tool_var = self.tk.StringVar(value=list(self.tools.keys())[0])
+        self.cfg_tool_var = self.tk.StringVar(master=self.root, value=list(self.tools.keys())[0])
         tool_combo = self.ttk.Combobox(row1, textvariable=self.cfg_tool_var, values=list(self.tools.keys()), state="readonly", width=20)
         tool_combo.pack(side="left", padx=4)
 
         row2 = self.tk.Frame(form_frame, bg="#f8fafc")
         row2.pack(fill="x", pady=4)
         self.tk.Label(row2, text="Binary Path:", width=14, anchor="w", bg="#f8fafc").pack(side="left")
-        self.cfg_path_var = self.tk.StringVar()
+        self.cfg_path_var = self.tk.StringVar(master=self.root)
         self.ttk.Entry(row2, textvariable=self.cfg_path_var, width=50).pack(side="left", padx=4)
         self.ttk.Button(row2, text="Browse...", command=self.on_browse_path).pack(side="left", padx=4)
 
@@ -288,7 +288,7 @@ class ESimToolManagerGUI:
     def _build_statusbar(self):
         sb_frame = self.tk.Frame(self.root, bg="#0f172a", padx=20, pady=8)
         sb_frame.pack(fill="x")
-        self.status_var = self.tk.StringVar(value="Ready. Initialized eSim Tool Manager GUI.")
+        self.status_var = self.tk.StringVar(master=self.root, value="Ready. Initialized eSim Tool Manager GUI.")
         self.tk.Label(sb_frame, textvariable=self.status_var, font=("Helvetica", 9), fg="#94a3b8", bg="#0f172a").pack(side="left")
 
     def _refresh_config_text(self):
