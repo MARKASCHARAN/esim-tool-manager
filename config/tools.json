@@ -79,5 +79,69 @@
       "ghdl": "1.0.0",
       "ngspice": "26.0"
     }
+  },
+  "verilator": {
+    "name": "Verilator",
+    "description": "High-performance Verilog/SystemVerilog simulator used by eSim's NgVeri mixed-signal subsystem.",
+    "category": "hdl",
+    "executable": "verilator",
+    "version_command": [
+      "verilator",
+      "--version"
+    ],
+    "additional_paths": [],
+    "installation": {
+      "strategy": "apt",
+      "package_name": "verilator",
+      "supported_automatically": true,
+      "notes": "Installed via standard Linux repositories."
+    },
+    "minimum_version": "4.0",
+    "dependencies": {}
+  },
+  "ngveri": {
+    "name": "NgVeri",
+    "description": "eSim Verilog-to-Ngspice integration modeler for mixed-signal digital simulation.",
+    "category": "simulation",
+    "executable": "ngveri",
+    "version_command": [
+      "ngveri",
+      "--version"
+    ],
+    "additional_paths": [
+      "~/.ngveri/bin/ngveri"
+    ],
+    "installation": {
+      "strategy": "esim_nghdl",
+      "supported_automatically": false,
+      "notes": "Managed through eSim NgVeri installer setup."
+    },
+    "minimum_version": null,
+    "dependencies": {
+      "verilator": "4.0",
+      "ngspice": "26.0"
+    }
+  },
+  "openmodelica": {
+    "name": "OpenModelica",
+    "description": "Modelica-based simulation environment for multi-domain physical systems with eSim.",
+    "category": "modeling",
+    "executable": "omc",
+    "version_command": [
+      "omc",
+      "--version"
+    ],
+    "additional_paths": [
+      "/usr/bin/omc",
+      "/opt/openmodelica/bin/omc"
+    ],
+    "installation": {
+      "strategy": "apt",
+      "package_name": "openmodelica",
+      "supported_automatically": true,
+      "notes": "Installable via standard APT repository."
+    },
+    "minimum_version": "1.18.0",
+    "dependencies": {}
   }
 }

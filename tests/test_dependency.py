@@ -143,3 +143,24 @@ def test_report_json_export():
     json_str = json.dumps(data)
     assert "satisfied" in json_str
 
+def test_ngveri_verilator_dependency():
+    tools = {
+        "verilator": make_tool("verilator", "Verilator"),
+        "ngspice": make_tool("ngspice", "Ngspice"),
+        "ngveri": make_tool(
+            "ngveri", "NgVeri", deps={"verilator": "4.0", "ngspice": "26.0"}
+        ),
+    }
+
+    def mock_inspector(tool: ToolDefinition) -> ToolResult:
+        if tool.key == "verilator":
+            return ToolResult(tool=tool, status=ToolStatus.INSTALLED, version="4.228")
+        if tool.key == "ngspice":
+            return ToolResult(tool=tool, status=ToolStatus.INSTALLED, version="38.0")
+        return ToolResult(tool=tool, status=ToolStatus.NOT_FOUND)
+
+    validator = DependencyValidator(tools=tools, inspector=mock_inspector)
+    checks = validator.validate_tool("ngveri")
+
+    assert len(checks) == 2
+    assert all(c.status == DependencyStatus.SATISFIED for c in checks)
