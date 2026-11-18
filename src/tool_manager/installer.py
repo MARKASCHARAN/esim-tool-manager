@@ -1,4 +1,6 @@
-from .backends import AptBackend, PackageManagerBackend
+import platform
+
+from .backends import AptBackend, PackageManagerBackend, WingetBackend
 from .detection import inspect_tool
 from .models import InstallationResult, ToolDefinition
 
@@ -15,10 +17,16 @@ class ToolInstaller:
     ):
         self.tools = tools
         self.backends: dict[str, PackageManagerBackend] = backends or {
-            "apt": AptBackend()
+            "apt": AptBackend(),
+            "winget": WingetBackend(),
         }
 
-    def install(self, tool_key: str, dry_run: bool = False) -> InstallationResult:
+    def install(
+        self,
+        tool_key: str,
+        dry_run: bool = False,
+        backend_name: str | None = None,
+    ) -> InstallationResult:
         if tool_key not in self.tools:
             return InstallationResult(
                 tool_key=tool_key,
@@ -28,7 +36,25 @@ class ToolInstaller:
 
         tool = self.tools[tool_key]
         installation_info = tool.installation or {}
-        strategy = installation_info.get("strategy")
+
+        # Resolve platform-appropriate strategy
+        strategy = backend_name
+        package_name = None
+
+        if not strategy:
+            is_windows = platform.system() == "Windows"
+            if is_windows and "winget_id" in installation_info:
+                strategy = "winget"
+                package_name = installation_info["winget_id"]
+            else:
+                strategy = installation_info.get("strategy")
+                package_name = installation_info.get("package_name", tool.executable)
+
+        if not package_name:
+            if strategy == "winget" and "winget_id" in installation_info:
+                package_name = installation_info["winget_id"]
+            else:
+                package_name = installation_info.get("package_name", tool.executable)
 
         if not strategy:
             return InstallationResult(
@@ -56,7 +82,6 @@ class ToolInstaller:
                 detail=f"Backend '{strategy}' is not available on this platform.",
             )
 
-        package_name = installation_info.get("package_name", tool.executable)
         result = backend.install(package_name=package_name, dry_run=dry_run)
 
         if dry_run:
@@ -95,4 +120,3 @@ class ToolInstaller:
             detail=f"Package installed but verification failed: {verification.detail or 'executable not found'}",
             verification_result=verification,
         )
-

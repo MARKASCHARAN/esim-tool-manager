@@ -47,6 +47,12 @@ def build_parser() -> argparse.ArgumentParser:
     install_parser = subparsers.add_parser("install", help="Install a tool using its configured backend.")
     install_parser.add_argument("tool", help="Key of the tool to install (e.g. ghdl).")
     install_parser.add_argument(
+        "--backend",
+        choices=["apt", "winget"],
+        default=None,
+        help="Explicitly choose package manager backend (default: auto-detected based on OS).",
+    )
+    install_parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Simulate the installation without modifying system packages.",
@@ -64,6 +70,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     update_parser = subparsers.add_parser("update", help="Update an installed tool.")
     update_parser.add_argument("tool", help="Key of the tool to update (e.g. ghdl).")
+    update_parser.add_argument(
+        "--backend",
+        choices=["apt", "winget"],
+        default=None,
+        help="Explicitly choose package manager backend (default: auto-detected based on OS).",
+    )
     update_parser.add_argument(
         "--dry-run",
         action="store_true",
@@ -134,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "install":
         installer = ToolInstaller(tools)
-        result = installer.install(args.tool, dry_run=args.dry_run)
+        result = installer.install(args.tool, dry_run=args.dry_run, backend_name=args.backend)
         if result.dry_run:
             print(result.detail)
             return 0
@@ -240,7 +252,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "update":
         updater = ToolUpdater(tools, inspector=configured_inspector)
-        result = updater.update(args.tool, dry_run=args.dry_run)
+        result = updater.update(args.tool, dry_run=args.dry_run, backend_name=args.backend)
         if result.dry_run:
             print(result.detail)
             return 0
