@@ -1,4 +1,5 @@
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -9,12 +10,24 @@ from .models import ToolDefinition, ToolResult, ToolStatus
 _VERSION_PATTERN = re.compile(r"(?<!\d)(\d+\.\d+(?:\.\d+)?(?:[-+._][0-9A-Za-z.-]+)?)")
 
 
+def _check_file_with_windows_ext(path_obj: Path) -> Path | None:
+    """Helper to check if a path or path.exe exists as a file."""
+    if path_obj.is_file():
+        return path_obj
+    if platform.system() == "Windows" or os.name == "nt":
+        exe_path = path_obj.with_suffix(".exe")
+        if exe_path.is_file():
+            return exe_path
+    return None
+
+
 def find_executable(tool: ToolDefinition, custom_path: str | None = None) -> str | None:
     """Find a tool executable using precedence: custom path -> PATH -> additional paths."""
     if custom_path:
         candidate = Path(custom_path).expanduser()
-        if candidate.is_file():
-            return str(candidate.resolve())
+        valid_file = _check_file_with_windows_ext(candidate)
+        if valid_file:
+            return str(valid_file.resolve())
 
     found = shutil.which(tool.executable)
     if found:
@@ -22,8 +35,9 @@ def find_executable(tool: ToolDefinition, custom_path: str | None = None) -> str
 
     for configured_path in tool.additional_paths:
         candidate = Path(configured_path).expanduser()
-        if candidate.is_file():
-            return str(candidate.resolve())
+        valid_file = _check_file_with_windows_ext(candidate)
+        if valid_file:
+            return str(valid_file.resolve())
     return None
 
 

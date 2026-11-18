@@ -32,6 +32,7 @@
     "installation": {
       "strategy": "apt",
       "package_name": "ghdl",
+      "winget_id": "GHDL.GHDL",
       "supported_automatically": false,
       "notes": "APT installation will be enabled after backend and simulator-backend validation."
     },
@@ -47,10 +48,14 @@
       "kicad-cli",
       "version"
     ],
-    "additional_paths": [],
+    "additional_paths": [
+      "C:\\Program Files\\KiCad\\bin\\kicad-cli.exe",
+      "C:\\Program Files\\KiCad\\8.0\\bin\\kicad-cli.exe"
+    ],
     "installation": {
       "strategy": "apt",
       "package_name": "kicad",
+      "winget_id": "KiCad.KiCad",
       "supported_automatically": false,
       "notes": "Package source and release-specific version requirements must be validated."
     },
@@ -93,8 +98,9 @@
     "installation": {
       "strategy": "apt",
       "package_name": "verilator",
+      "winget_id": "Verilator.Verilator",
       "supported_automatically": true,
-      "notes": "Installed via standard Linux repositories."
+      "notes": "Installed via standard package repositories."
     },
     "minimum_version": "4.0",
     "dependencies": {}
@@ -133,13 +139,15 @@
     ],
     "additional_paths": [
       "/usr/bin/omc",
-      "/opt/openmodelica/bin/omc"
+      "/opt/openmodelica/bin/omc",
+      "C:\\Program Files\\OpenModelica\\bin\\omc.exe"
     ],
     "installation": {
       "strategy": "apt",
       "package_name": "openmodelica",
+      "winget_id": "OpenModelica.OpenModelica",
       "supported_automatically": true,
-      "notes": "Installable via standard APT repository."
+      "notes": "Installable via standard APT or winget repositories."
     },
     "minimum_version": "1.18.0",
     "dependencies": {}

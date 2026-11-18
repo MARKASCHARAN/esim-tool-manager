@@ -61,3 +61,14 @@
    - Validates composite dependency: `ngveri` requires `verilator >= 4.0` and `ngspice >= 26.0`.
 2. **OpenModelica (`omc`) Integration**:
    - Added `openmodelica` for multi-domain physical simulation and controller modeling within eSim.
+
+
+## Windows Support — WingetBackend Architecture
+
+1. **Windows Package Manager (`winget`) Abstraction**:
+   - Implements `WingetBackend` supporting silent, unattended installations and upgrades (`--silent --accept-package-agreements`).
+   - Automatically maps official Windows IDs (e.g. `KiCad.KiCad`, `GHDL.GHDL`, `OpenModelica.OpenModelica`).
+2. **Platform-Aware Auto-Selection**:
+   - `ToolInstaller` and `ToolUpdater` automatically choose `AptBackend` on Linux and `WingetBackend` on Windows based on runtime `platform.system()`.
+3. **Executable Suffix Resolution**:
+   - Binary resolution automatically probes `.exe` suffixes on Windows platforms if candidate paths do not specify an explicit extension.

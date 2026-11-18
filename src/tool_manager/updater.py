@@ -1,6 +1,7 @@
+import platform
 from typing import Callable
 
-from .backends import AptBackend, PackageManagerBackend
+from .backends import AptBackend, PackageManagerBackend, WingetBackend
 from .dependency import parse_version_tuple
 from .detection import inspect_tool
 from .models import (
@@ -35,9 +36,16 @@ class ToolUpdater:
     ):
         self.tools = tools
         self.backends: dict[str, PackageManagerBackend] = backends or {
-            "apt": AptBackend()
+            "apt": AptBackend(),
+            "winget": WingetBackend(),
         }
         self.inspector = inspector or inspect_tool
+
+    def _resolve_strategy_and_package(self, tool: ToolDefinition) -> tuple[str | None, str | None]:
+        installation_info = tool.installation or {}
+        if platform.system() == "Windows" and "winget_id" in installation_info:
+            return "winget", installation_info["winget_id"]
+        return installation_info.get("strategy"), installation_info.get("package_name", tool.executable)
 
     def check_update(self, tool_key: str) -> ToolUpdateCheck:
         if tool_key not in self.tools:
@@ -50,7 +58,7 @@ class ToolUpdater:
 
         tool = self.tools[tool_key]
         inspect_res = self.inspector(tool)
-        strategy = tool.installation.get("strategy")
+        strategy, package_name = self._resolve_strategy_and_package(tool)
 
         if not strategy or strategy not in self.backends:
             notes = tool.installation.get("notes", "")
@@ -64,8 +72,7 @@ class ToolUpdater:
             )
 
         backend = self.backends[strategy]
-        package_name = tool.installation.get("package_name", tool.executable)
-        candidate = backend.get_candidate_version(package_name)
+        candidate = backend.get_candidate_version(package_name or tool.executable)
 
         if inspect_res.status != ToolStatus.INSTALLED:
             return ToolUpdateCheck(
@@ -102,7 +109,12 @@ class ToolUpdater:
         checks = tuple(self.check_update(k) for k in self.tools)
         return UpdateReport(checks=checks)
 
-    def update(self, tool_key: str, dry_run: bool = False) -> InstallationResult:
+    def update(
+        self,
+        tool_key: str,
+        dry_run: bool = False,
+        backend_name: str | None = None,
+    ) -> InstallationResult:
         if tool_key not in self.tools:
             return InstallationResult(
                 tool_key=tool_key,
@@ -112,7 +124,15 @@ class ToolUpdater:
 
         tool = self.tools[tool_key]
         installation_info = tool.installation or {}
-        strategy = installation_info.get("strategy")
+
+        if backend_name:
+            strategy = backend_name
+            if strategy == "winget" and "winget_id" in installation_info:
+                package_name = installation_info["winget_id"]
+            else:
+                package_name = installation_info.get("package_name", tool.executable)
+        else:
+            strategy, package_name = self._resolve_strategy_and_package(tool)
 
         if not strategy or strategy not in self.backends:
             notes = installation_info.get("notes", "")
@@ -130,8 +150,7 @@ class ToolUpdater:
                 detail=f"Backend '{strategy}' is not available on this platform.",
             )
 
-        package_name = installation_info.get("package_name", tool.executable)
-        exec_res = backend.update(package_name=package_name, dry_run=dry_run)
+        exec_res = backend.update(package_name=package_name or tool.executable, dry_run=dry_run)
 
         if dry_run:
             return InstallationResult(
@@ -167,4 +186,3 @@ class ToolUpdater:
             detail=f"Package updated but verification failed: {verification.detail or 'executable not found'}",
             verification_result=verification,
         )
-

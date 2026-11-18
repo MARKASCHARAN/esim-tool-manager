@@ -8,8 +8,7 @@ A Python CLI tool for detecting, verifying, and managing external EDA tools used
 - **Path Resolution**: Discovers binaries across standard `PATH` and tool-specific locations (e.g. `~/.nghdl`).
 - **Configuration Management**: Persistent user overrides for custom executable paths and environment variables with full validation.
 - **Dependency Validation**: Validates inter-tool dependencies (e.g. NGHDL requiring GHDL and Ngspice), checks version constraints, and detects circular dependencies.
-- **Package Manager Abstraction**: Architecture for system package operations with extensible backends.
-- **APT Backend & Dry-Run**: Supports simulated (`--dry-run`) and automated package installation for Debian/Ubuntu systems.
+- **Cross-Platform Package Managers**: Extensible architecture supporting Linux APT (`AptBackend`) and Windows Package Manager (`WingetBackend`) with dry-run support on all platforms.
 - **Update Management**: Inspects upstream repositories for candidate versions and upgrades tools with `--only-upgrade`.
 - **Safety Guardrails**: Prevents destructive actions (e.g. preserves custom NGHDL Ngspice builds over generic APT packages).
 - **Post-Operation Verification**: Automatically executes functional version probes after installation or upgrades.
@@ -17,8 +16,8 @@ A Python CLI tool for detecting, verifying, and managing external EDA tools used
 ## Requirements
 
 - Python 3.10+
-- Primary target: Ubuntu 24.04 LTS
-- Supported for cross-platform development: macOS / Linux
+- Primary target: Ubuntu 24.04 LTS & Windows 10/11
+- Supported for cross-platform execution: Ubuntu / Debian / Windows / macOS
 
 ## Setup
 
