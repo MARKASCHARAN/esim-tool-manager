@@ -2,6 +2,7 @@ import platform
 
 from .backends import AptBackend, PackageManagerBackend, WingetBackend
 from .detection import inspect_tool
+from .logger import log_action
 from .models import InstallationResult, ToolDefinition
 
 
@@ -57,66 +58,80 @@ class ToolInstaller:
                 package_name = installation_info.get("package_name", tool.executable)
 
         if not strategy:
-            return InstallationResult(
+            res = InstallationResult(
                 tool_key=tool_key,
                 success=False,
                 detail=f"No installation strategy defined for '{tool.name}'.",
             )
+            log_action("INSTALL", tool_key, "FAILED", res.detail)
+            return res
 
         if strategy not in self.backends:
             notes = installation_info.get("notes", "")
             detail = f"Unsupported installation strategy '{strategy}' for '{tool.name}'."
             if notes:
                 detail += f" Policy note: {notes}"
-            return InstallationResult(
+            res = InstallationResult(
                 tool_key=tool_key,
                 success=False,
                 detail=detail,
             )
+            log_action("INSTALL", tool_key, "BLOCKED", res.detail)
+            return res
 
         backend = self.backends[strategy]
         if not backend.is_available() and not dry_run:
-            return InstallationResult(
+            res = InstallationResult(
                 tool_key=tool_key,
                 success=False,
                 detail=f"Backend '{strategy}' is not available on this platform.",
             )
+            log_action("INSTALL", tool_key, "FAILED", res.detail)
+            return res
 
         result = backend.install(package_name=package_name, dry_run=dry_run)
 
         if dry_run:
-            return InstallationResult(
+            res = InstallationResult(
                 tool_key=tool_key,
                 success=result.success,
                 dry_run=True,
                 command=result.command,
                 detail=result.detail,
             )
+            log_action("INSTALL_DRY_RUN", tool_key, "SUCCESS" if res.success else "FAILED", res.detail)
+            return res
 
         if not result.success:
             err_msg = result.detail or result.stderr or f"Exit code {result.exit_code}"
-            return InstallationResult(
+            res = InstallationResult(
                 tool_key=tool_key,
                 success=False,
                 command=result.command,
                 detail=f"Installation failed: {err_msg}",
             )
+            log_action("INSTALL", tool_key, "FAILED", res.detail)
+            return res
 
         # Verification step
         verification = inspect_tool(tool)
         if verification.status.value == "installed":
-            return InstallationResult(
+            res = InstallationResult(
                 tool_key=tool_key,
                 success=True,
                 command=result.command,
                 detail=f"Successfully installed and verified ({verification.version} at {verification.executable_path})",
                 verification_result=verification,
             )
+            log_action("INSTALL", tool_key, "SUCCESS", res.detail)
+            return res
 
-        return InstallationResult(
+        res = InstallationResult(
             tool_key=tool_key,
             success=False,
             command=result.command,
             detail=f"Package installed but verification failed: {verification.detail or 'executable not found'}",
             verification_result=verification,
         )
+        log_action("INSTALL", tool_key, "FAILED", res.detail)
+        return res

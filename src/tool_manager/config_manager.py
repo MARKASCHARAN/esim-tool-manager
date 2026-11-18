@@ -1,8 +1,10 @@
 import json
 import os
+import sys
 from pathlib import Path
 
 from .detection import inspect_tool
+from .logger import log_action
 from .models import (
     ConfigValidationResult,
     ConfigValidationStatus,
@@ -13,6 +15,16 @@ from .models import (
 
 def default_user_config_path() -> Path:
     return Path.home() / ".config" / "esim-tools" / "config.json"
+
+
+def is_file_executable(candidate: Path) -> bool:
+    """Check if file exists and has executable permissions across platforms."""
+    if not candidate.is_file():
+        return False
+    if sys.platform == "win32":
+        pathext = os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WSF;.WSH;.MSI").upper().split(";")
+        return candidate.suffix.upper() in pathext
+    return os.access(candidate, os.X_OK)
 
 
 class ConfigManager:
@@ -49,12 +61,14 @@ class ConfigManager:
         resolved_path = str(Path(path).expanduser().resolve())
         data["custom_paths"][tool_key] = resolved_path
         self.save(data)
+        log_action("CONFIG_SET_PATH", tool_key, "SAVED", resolved_path)
 
     def remove_custom_path(self, tool_key: str) -> bool:
         data = self.load()
         if tool_key in data["custom_paths"]:
             del data["custom_paths"][tool_key]
             self.save(data)
+            log_action("CONFIG_RESET_PATH", tool_key, "RESET")
             return True
         return False
 
@@ -65,12 +79,14 @@ class ConfigManager:
         data = self.load()
         data["environment"][key] = str(value)
         self.save(data)
+        log_action("CONFIG_SET_ENV", key, "SAVED", str(value))
 
     def remove_environment_variable(self, key: str) -> bool:
         data = self.load()
         if key in data["environment"]:
             del data["environment"][key]
             self.save(data)
+            log_action("CONFIG_UNSET_ENV", key, "REMOVED")
             return True
         return False
 
@@ -96,7 +112,7 @@ class ConfigManager:
                 )
                 continue
 
-            if not os.access(candidate, os.X_OK):
+            if not is_file_executable(candidate):
                 results.append(
                     ConfigValidationResult(
                         tool_key=tool_key,

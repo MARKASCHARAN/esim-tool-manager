@@ -1,0 +1,4 @@
+# Development & Testing dependencies
+pytest>=8.0
+-e .[dev]
+

@@ -4,6 +4,7 @@ from typing import Callable
 from .backends import AptBackend, PackageManagerBackend, WingetBackend
 from .dependency import parse_version_tuple
 from .detection import inspect_tool
+from .logger import log_action
 from .models import (
     InstallationResult,
     ToolDefinition,
@@ -136,53 +137,65 @@ class ToolUpdater:
 
         if not strategy or strategy not in self.backends:
             notes = installation_info.get("notes", "")
-            return InstallationResult(
+            res = InstallationResult(
                 tool_key=tool_key,
                 success=False,
                 detail=f"Update not supported for strategy '{strategy}'. {notes}".strip(),
             )
+            log_action("UPDATE", tool_key, "BLOCKED", res.detail)
+            return res
 
         backend = self.backends[strategy]
         if not backend.is_available() and not dry_run:
-            return InstallationResult(
+            res = InstallationResult(
                 tool_key=tool_key,
                 success=False,
                 detail=f"Backend '{strategy}' is not available on this platform.",
             )
+            log_action("UPDATE", tool_key, "FAILED", res.detail)
+            return res
 
         exec_res = backend.update(package_name=package_name or tool.executable, dry_run=dry_run)
 
         if dry_run:
-            return InstallationResult(
+            res = InstallationResult(
                 tool_key=tool_key,
                 success=exec_res.success,
                 dry_run=True,
                 command=exec_res.command,
                 detail=exec_res.detail,
             )
+            log_action("UPDATE_DRY_RUN", tool_key, "SUCCESS" if res.success else "FAILED", res.detail)
+            return res
 
         if not exec_res.success:
-            return InstallationResult(
+            res = InstallationResult(
                 tool_key=tool_key,
                 success=False,
                 command=exec_res.command,
                 detail=f"Update failed: {exec_res.detail or exec_res.stderr}",
             )
+            log_action("UPDATE", tool_key, "FAILED", res.detail)
+            return res
 
         verification = self.inspector(tool)
         if verification.status == ToolStatus.INSTALLED:
-            return InstallationResult(
+            res = InstallationResult(
                 tool_key=tool_key,
                 success=True,
                 command=exec_res.command,
                 detail=f"Successfully updated and verified ({verification.version} at {verification.executable_path})",
                 verification_result=verification,
             )
+            log_action("UPDATE", tool_key, "SUCCESS", res.detail)
+            return res
 
-        return InstallationResult(
+        res = InstallationResult(
             tool_key=tool_key,
             success=False,
             command=exec_res.command,
             detail=f"Package updated but verification failed: {verification.detail or 'executable not found'}",
             verification_result=verification,
         )
+        log_action("UPDATE", tool_key, "FAILED", res.detail)
+        return res
