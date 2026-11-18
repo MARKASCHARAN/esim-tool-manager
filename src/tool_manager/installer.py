@@ -1,0 +1,98 @@
+from .backends import AptBackend, PackageManagerBackend
+from .detection import inspect_tool
+from .models import InstallationResult, ToolDefinition
+
+
+class InstallationError(Exception):
+    """Raised when an installation operation cannot be started."""
+
+
+class ToolInstaller:
+    def __init__(
+        self,
+        tools: dict[str, ToolDefinition],
+        backends: dict[str, PackageManagerBackend] | None = None,
+    ):
+        self.tools = tools
+        self.backends: dict[str, PackageManagerBackend] = backends or {
+            "apt": AptBackend()
+        }
+
+    def install(self, tool_key: str, dry_run: bool = False) -> InstallationResult:
+        if tool_key not in self.tools:
+            return InstallationResult(
+                tool_key=tool_key,
+                success=False,
+                detail=f"Tool '{tool_key}' is not defined in the registry.",
+            )
+
+        tool = self.tools[tool_key]
+        installation_info = tool.installation or {}
+        strategy = installation_info.get("strategy")
+
+        if not strategy:
+            return InstallationResult(
+                tool_key=tool_key,
+                success=False,
+                detail=f"No installation strategy defined for '{tool.name}'.",
+            )
+
+        if strategy not in self.backends:
+            notes = installation_info.get("notes", "")
+            detail = f"Unsupported installation strategy '{strategy}' for '{tool.name}'."
+            if notes:
+                detail += f" Policy note: {notes}"
+            return InstallationResult(
+                tool_key=tool_key,
+                success=False,
+                detail=detail,
+            )
+
+        backend = self.backends[strategy]
+        if not backend.is_available() and not dry_run:
+            return InstallationResult(
+                tool_key=tool_key,
+                success=False,
+                detail=f"Backend '{strategy}' is not available on this platform.",
+            )
+
+        package_name = installation_info.get("package_name", tool.executable)
+        result = backend.install(package_name=package_name, dry_run=dry_run)
+
+        if dry_run:
+            return InstallationResult(
+                tool_key=tool_key,
+                success=result.success,
+                dry_run=True,
+                command=result.command,
+                detail=result.detail,
+            )
+
+        if not result.success:
+            err_msg = result.detail or result.stderr or f"Exit code {result.exit_code}"
+            return InstallationResult(
+                tool_key=tool_key,
+                success=False,
+                command=result.command,
+                detail=f"Installation failed: {err_msg}",
+            )
+
+        # Verification step
+        verification = inspect_tool(tool)
+        if verification.status.value == "installed":
+            return InstallationResult(
+                tool_key=tool_key,
+                success=True,
+                command=result.command,
+                detail=f"Successfully installed and verified ({verification.version} at {verification.executable_path})",
+                verification_result=verification,
+            )
+
+        return InstallationResult(
+            tool_key=tool_key,
+            success=False,
+            command=result.command,
+            detail=f"Package installed but verification failed: {verification.detail or 'executable not found'}",
+            verification_result=verification,
+        )
+
