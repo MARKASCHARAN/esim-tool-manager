@@ -1,5 +1,6 @@
 import json
 import os
+import sys
 from pathlib import Path
 
 from .detection import inspect_tool
@@ -14,6 +15,16 @@ from .models import (
 
 def default_user_config_path() -> Path:
     return Path.home() / ".config" / "esim-tools" / "config.json"
+
+
+def is_file_executable(candidate: Path) -> bool:
+    """Check if file exists and has executable permissions across platforms."""
+    if not candidate.is_file():
+        return False
+    if sys.platform == "win32":
+        pathext = os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WSF;.WSH;.MSI").upper().split(";")
+        return candidate.suffix.upper() in pathext
+    return os.access(candidate, os.X_OK)
 
 
 class ConfigManager:
@@ -101,7 +112,7 @@ class ConfigManager:
                 )
                 continue
 
-            if not os.access(candidate, os.X_OK):
+            if not is_file_executable(candidate):
                 results.append(
                     ConfigValidationResult(
                         tool_key=tool_key,
