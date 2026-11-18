@@ -1,53 +1,56 @@
 # eSim Tool Manager
 
-A Python CLI prototype for detecting and managing external tools used by eSim.
+A Python CLI tool for detecting, verifying, and managing external EDA tools used by eSim.
 
-## Current milestone
+## Features
 
-- Loads a JSON registry for Ngspice, GHDL and KiCad.
-- Detects executables using `PATH` and configured additional locations.
-- Runs each tool's version probe with a timeout.
-- Reports missing tools and version-probe failures separately.
-
-Installation support is not implemented in this milestone. GHDL will be the first APT installation target in a later milestone. Ngspice is deliberately not installed through generic APT because eSim's NGHDL setup can provide a customised Ngspice build.
+- **Registry & Detection**: JSON-driven registry for tools like Ngspice, GHDL, and KiCad.
+- **Path Resolution**: Discovers binaries across standard `PATH` and tool-specific locations (e.g. `~/.nghdl`).
+- **Package Manager Abstraction**: Architecture for system package operations with extensible backends.
+- **APT Backend & Dry-Run**: Supports simulated (`--dry-run`) and automated package installation for Debian/Ubuntu systems.
+- **Safety Guardrails**: Prevents destructive actions (e.g. preserves custom NGHDL Ngspice builds over generic APT packages).
+- **Post-Install Verification**: Automatically executes functional version probes after package installation.
 
 ## Requirements
 
 - Python 3.10+
-- Ubuntu 24.04 LTS is the primary target.
-- macOS can be used for development.
+- Primary target: Ubuntu 24.04 LTS
+- Supported for cross-platform development: macOS / Linux
 
-## Set up on macOS or Ubuntu
+## Setup
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e ".[dev]"
+pip install --upgrade pip
+pip install -e ".[dev]"
 ```
 
-## Run
+## CLI Usage
 
+### List configured tools
 ```bash
 esim-tools list
+```
+
+### Check installed tools and versions
+```bash
 esim-tools check
 ```
 
-Or without installing the console command:
-
+### Simulate tool installation (Dry Run)
 ```bash
-python -m tool_manager list
-python -m tool_manager check
+esim-tools install ghdl --dry-run
 ```
 
-## Run tests
-
+### Install tool
 ```bash
-pytest
+esim-tools install ghdl
 ```
 
-## Notes
+## Testing
 
-- A missing executable does not prove that a package is absent; it may be installed outside `PATH`.
-- Version probes are tool-specific and may need adjustment for a particular distribution.
-- This prototype does not modify system files, install packages, or request administrator privileges.
+Run the test suite:
+```bash
+pytest -v
+```

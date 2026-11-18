@@ -28,3 +28,13 @@ class ToolResult:
     executable_path: str | None = None
     version: str | None = None
     detail: str | None = None
+
+
+@dataclass(frozen=True)
+class InstallationResult:
+    tool_key: str
+    success: bool
+    dry_run: bool = False
+    command: tuple[str, ...] | None = None
+    detail: str | None = None
+    verification_result: ToolResult | None = None
