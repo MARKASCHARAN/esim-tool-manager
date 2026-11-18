@@ -1,3 +1,4 @@
+import os
 import re
 import shutil
 import subprocess
@@ -5,12 +6,16 @@ from pathlib import Path
 
 from .models import ToolDefinition, ToolResult, ToolStatus
 
-
 _VERSION_PATTERN = re.compile(r"(?<!\d)(\d+\.\d+(?:\.\d+)?(?:[-+._][0-9A-Za-z.-]+)?)")
 
 
-def find_executable(tool: ToolDefinition) -> str | None:
-    """Find a tool on PATH, then check its configured additional locations."""
+def find_executable(tool: ToolDefinition, custom_path: str | None = None) -> str | None:
+    """Find a tool executable using precedence: custom path -> PATH -> additional paths."""
+    if custom_path:
+        candidate = Path(custom_path).expanduser()
+        if candidate.is_file():
+            return str(candidate.resolve())
+
     found = shutil.which(tool.executable)
     if found:
         return found
@@ -27,13 +32,22 @@ def extract_version(output: str) -> str | None:
     return match.group(1) if match else None
 
 
-def inspect_tool(tool: ToolDefinition, timeout: int = 8) -> ToolResult:
-    executable_path = find_executable(tool)
+def inspect_tool(
+    tool: ToolDefinition,
+    timeout: int = 8,
+    custom_path: str | None = None,
+    env: dict[str, str] | None = None,
+) -> ToolResult:
+    executable_path = find_executable(tool, custom_path=custom_path)
     if executable_path is None:
         return ToolResult(tool=tool, status=ToolStatus.NOT_FOUND)
 
     command = list(tool.version_command)
     command[0] = executable_path
+
+    run_env = os.environ.copy()
+    if env:
+        run_env.update(env)
 
     try:
         completed = subprocess.run(
@@ -42,6 +56,7 @@ def inspect_tool(tool: ToolDefinition, timeout: int = 8) -> ToolResult:
             text=True,
             timeout=timeout,
             check=False,
+            env=run_env,
         )
     except subprocess.TimeoutExpired:
         return ToolResult(

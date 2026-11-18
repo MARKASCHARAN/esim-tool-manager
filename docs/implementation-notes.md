@@ -41,3 +41,14 @@
    - Upgrades use `apt-get install --only-upgrade -y <pkg>` to prevent accidental installation of missing tools during an update command.
 4. **Automated Verification**:
    - Following any package update, `inspect_tool()` executes immediately to verify tool integrity and updated binary output.
+
+## Milestone 6 — Tool Configuration Management
+
+1. **User-Level Persistence**:
+   - Persistent configuration stored in `~/.config/esim-tools/config.json` (or customizable via `--config`).
+2. **Path Resolution Precedence**:
+   - Executable lookup follows a strict hierarchy: `User-Configured Custom Path` -> `System PATH` -> `Configured Additional Fallback Paths`.
+3. **Environment Injection**:
+   - Allows users to bind environment variables (e.g. `GHDL_PREFIX`, `SPICE_LIB_DIR`) specifically for EDA tool probe and execution subshells.
+4. **Configuration Validation Audit**:
+   - `esim-tools config validate` checks whether custom paths exist, verifies executable permissions (`os.X_OK`), and runs live version probes.

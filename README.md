@@ -6,6 +6,7 @@ A Python CLI tool for detecting, verifying, and managing external EDA tools used
 
 - **Registry & Detection**: JSON-driven registry for tools like Ngspice, GHDL, KiCad, and NGHDL.
 - **Path Resolution**: Discovers binaries across standard `PATH` and tool-specific locations (e.g. `~/.nghdl`).
+- **Configuration Management**: Persistent user overrides for custom executable paths and environment variables with full validation.
 - **Dependency Validation**: Validates inter-tool dependencies (e.g. NGHDL requiring GHDL and Ngspice), checks version constraints, and detects circular dependencies.
 - **Package Manager Abstraction**: Architecture for system package operations with extensible backends.
 - **APT Backend & Dry-Run**: Supports simulated (`--dry-run`) and automated package installation for Debian/Ubuntu systems.
@@ -38,6 +39,27 @@ esim-tools list
 ### Check installed tools and versions
 ```bash
 esim-tools check
+```
+
+### Configure custom paths and environment
+```bash
+# View active custom configuration
+esim-tools config show
+
+# Set custom executable path for a tool
+esim-tools config set-path ngspice /opt/custom/bin/ngspice
+
+# Reset tool path override back to defaults
+esim-tools config reset ngspice
+
+# Set custom environment variable for tool execution
+esim-tools config set-env GHDL_PREFIX /opt/ghdl
+
+# Remove environment variable
+esim-tools config unset-env GHDL_PREFIX
+
+# Audit and validate all configured custom paths
+esim-tools config validate
 ```
 
 ### Validate toolchain dependencies
